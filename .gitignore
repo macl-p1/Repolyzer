@@ -2,3 +2,6 @@
 __pycache__/
 *.sqlite3
 .env
+Django_notes.md
+CLAUDE.md
+SPEC.md
