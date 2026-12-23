@@ -1,0 +1,4 @@
+asgiref==3.14.0
+Django==5.2.20
+ruff==0.17.8
+sqlparse==0.6.1
