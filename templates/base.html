@@ -1,0 +1,9 @@
+{% comment %}
+STEP 3, TODO 5: the layout every page shares.
+  - A basic HTML skeleton with {% block title %} and {% block content %}.
+  - A nav bar: {% if user.is_authenticated %} show the username and a
+    logout button, {% else %} show log in and sign up links.
+  - Build links with {% url 'name' %}, never hard-coded paths.
+  - Logout must be a <form method="post"> with {% csrf_token %}, not a link.
+Where does `user` come from? See context_processors in settings.py.
+{% endcomment %}
