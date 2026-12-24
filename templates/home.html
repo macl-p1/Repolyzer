@@ -1,4 +1,6 @@
-{% comment %}
-STEP 3, TODO 6: a temporary home page (the dashboard replaces it in step 5).
-  Extend base.html and fill the content block with a short welcome.
-{% endcomment %}
+{% extends "base.html" %}
+
+{% block content %}
+  <h1>Welcome to Repolyzer</h1>
+  <p>Map a GitHub codebase: modules, endpoints, data models and how they connect.</p>
+{% endblock %}

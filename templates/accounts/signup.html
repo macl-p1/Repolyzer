@@ -1,4 +1,12 @@
-{% comment %}
-STEP 3, TODO 7: extend base.html. A POST form that renders {{ form.as_p }},
-with {% csrf_token %} and a submit button.
-{% endcomment %}
+{% extends "base.html" %}
+
+{% block title %}Sign up · Repolyzer{% endblock %}
+
+{% block content %}
+  <h1>Sign up</h1>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Sign up</button>
+  </form>
+{% endblock %}

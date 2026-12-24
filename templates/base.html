@@ -1,9 +1,26 @@
-{% comment %}
-STEP 3, TODO 5: the layout every page shares.
-  - A basic HTML skeleton with {% block title %} and {% block content %}.
-  - A nav bar: {% if user.is_authenticated %} show the username and a
-    logout button, {% else %} show log in and sign up links.
-  - Build links with {% url 'name' %}, never hard-coded paths.
-  - Logout must be a <form method="post"> with {% csrf_token %}, not a link.
-Where does `user` come from? See context_processors in settings.py.
-{% endcomment %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Repolyzer{% endblock %}</title>
+</head>
+<body>
+  <nav>
+    <a href="{% url 'home' %}">Repolyzer</a>
+    {% if user.is_authenticated %}
+      <span>Signed in as {{ user.username }}</span>
+      <form method="post" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button type="submit">Log out</button>
+      </form>
+    {% else %}
+      <a href="{% url 'login' %}">Log in</a>
+      <a href="{% url 'signup' %}">Sign up</a>
+    {% endif %}
+  </nav>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>
