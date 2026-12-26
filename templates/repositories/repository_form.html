@@ -1,12 +1,12 @@
 {% extends "base.html" %}
 
-{% block title %}Add repository · Repolyzer{% endblock %}
+{% block title %}{% if repository %}Edit{% else %}Add{% endif %} repository · Repolyzer{% endblock %}
 
 {% block content %}
-  <h1>Add a repository</h1>
+  <h1>{% if repository %}Edit {{ repository.name }}{% else %}Add a repository{% endif %}</h1>
   <form method="post">
     {% csrf_token %}
     {{ form.as_p }}
-    <button type="submit">Add</button>
+    <button type="submit">{% if repository %}Save{% else %}Add{% endif %}</button>
   </form>
 {% endblock %}

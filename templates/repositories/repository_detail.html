@@ -7,4 +7,8 @@
   <p><a href="{{ repository.github_url }}" rel="noopener">{{ repository.github_url }}</a></p>
   <p>{{ repository.description|default:"No description." }}</p>
   <p>Added {{ repository.created_at|date:"j M Y" }}</p>
+  <p>
+    <a href="{% url 'repository_edit' repository.pk %}">Edit</a>
+    <a href="{% url 'repository_delete' repository.pk %}">Delete</a>
+  </p>
 {% endblock %}

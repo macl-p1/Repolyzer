@@ -1,7 +1,14 @@
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.views.generic import CreateView, DetailView, ListView
+from django.urls import reverse_lazy
+from django.views.generic import (
+    CreateView,
+    DeleteView,
+    DetailView,
+    ListView,
+    UpdateView,
+)
 
-from .forms import RepositoryForm
+from .forms import RepositoryEditForm, RepositoryForm
 
 
 class OwnedRepositoryMixin(LoginRequiredMixin):
@@ -32,3 +39,11 @@ class RepositoryCreateView(LoginRequiredMixin, CreateView):
         # The owner comes from the session, never from POST data.
         form.instance.owner = self.request.user
         return super().form_valid(form)
+
+
+class RepositoryUpdateView(OwnedRepositoryMixin, UpdateView):
+    form_class = RepositoryEditForm
+
+
+class RepositoryDeleteView(OwnedRepositoryMixin, DeleteView):
+    success_url = reverse_lazy("repository_list")

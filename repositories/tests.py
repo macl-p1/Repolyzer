@@ -82,3 +82,48 @@ class ViewRepositoryTests(TestCase):
             with self.subTest(url):
                 response = self.client.get(url)
                 self.assertRedirects(response, f"{reverse('login')}?next={url}")
+
+
+class ChangeRepositoryTests(TestCase):
+    def setUp(self):
+        self.alice = User.objects.create_user("alice")
+        self.bob = User.objects.create_user("bob")
+        self.repository = Repository.objects.create(
+            owner=self.alice, name="old", github_url="https://github.com/a/a"
+        )
+        self.edit_url = reverse("repository_edit", args=[self.repository.pk])
+        self.delete_url = reverse("repository_delete", args=[self.repository.pk])
+
+    def test_owner_can_edit_name_but_not_url(self):
+        self.client.force_login(self.alice)
+        response = self.client.post(
+            self.edit_url, {"name": "new", "github_url": "https://github.com/x/y"}
+        )
+        self.assertRedirects(response, self.repository.get_absolute_url())
+        self.repository.refresh_from_db()
+        self.assertEqual(self.repository.name, "new")
+        self.assertEqual(self.repository.github_url, "https://github.com/a/a")
+
+    def test_owner_can_delete(self):
+        self.client.force_login(self.alice)
+        self.assertContains(self.client.get(self.delete_url), "Delete old?")
+        self.assertEqual(Repository.objects.count(), 1)  # GET only asks
+        response = self.client.post(self.delete_url)
+        self.assertRedirects(response, reverse("repository_list"))
+        self.assertEqual(Repository.objects.count(), 0)
+
+    def test_another_user_cannot_edit_or_delete(self):
+        self.client.force_login(self.bob)
+        for url in [self.edit_url, self.delete_url]:
+            with self.subTest(url):
+                self.assertEqual(self.client.get(url).status_code, 404)
+                response = self.client.post(url, {"name": "hacked"})
+                self.assertEqual(response.status_code, 404)
+        self.assertEqual(Repository.objects.get().name, "old")
+
+    def test_anonymous_user_is_sent_to_login(self):
+        for url in [self.edit_url, self.delete_url]:
+            with self.subTest(url):
+                response = self.client.post(url)
+                self.assertRedirects(response, f"{reverse('login')}?next={url}")
+        self.assertEqual(Repository.objects.count(), 1)

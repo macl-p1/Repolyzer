@@ -37,3 +37,10 @@ class RepositoryForm(forms.ModelForm):
         if Repository.objects.filter(owner=self.user, github_url__iexact=url).exists():
             raise forms.ValidationError("You have already added this repository.")
         return url
+
+
+class RepositoryEditForm(forms.ModelForm):
+    class Meta:
+        model = Repository
+        # The URL can't change: the analysis would no longer match it.
+        fields = ["name", "description"]
