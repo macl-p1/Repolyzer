@@ -48,3 +48,37 @@ class AddRepositoryTests(TestCase):
             self.client.force_login(user)
             self.add("https://github.com/django/django")
         self.assertEqual(Repository.objects.count(), 2)
+
+
+class ViewRepositoryTests(TestCase):
+    def setUp(self):
+        self.alice = User.objects.create_user("alice")
+        self.bob = User.objects.create_user("bob")
+        self.alices = Repository.objects.create(
+            owner=self.alice, name="alices-repo", github_url="https://github.com/a/a"
+        )
+        Repository.objects.create(
+            owner=self.bob, name="bobs-repo", github_url="https://github.com/b/b"
+        )
+
+    def test_dashboard_lists_only_your_own_repositories(self):
+        self.client.force_login(self.alice)
+        response = self.client.get(reverse("repository_list"))
+        self.assertContains(response, "alices-repo")
+        self.assertNotContains(response, "bobs-repo")
+
+    def test_owner_can_view_the_detail_page(self):
+        self.client.force_login(self.alice)
+        response = self.client.get(self.alices.get_absolute_url())
+        self.assertContains(response, "alices-repo")
+
+    def test_another_user_gets_404(self):
+        self.client.force_login(self.bob)
+        response = self.client.get(self.alices.get_absolute_url())
+        self.assertEqual(response.status_code, 404)
+
+    def test_anonymous_user_is_sent_to_login(self):
+        for url in [reverse("repository_list"), self.alices.get_absolute_url()]:
+            with self.subTest(url):
+                response = self.client.get(url)
+                self.assertRedirects(response, f"{reverse('login')}?next={url}")

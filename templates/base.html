@@ -10,8 +10,8 @@
     <a href="{% url 'home' %}">Repolyzer</a>
     {% if user.is_authenticated %}
       <span>Signed in as {{ user.username }}</span>
-      {% url 'repository_add' as add_url %}
-      {% if add_url %}<a href="{{ add_url }}">Add repository</a>{% endif %}
+      <a href="{% url 'repository_list' %}">My repositories</a>
+      <a href="{% url 'repository_add' %}">Add repository</a>
       <form method="post" action="{% url 'logout' %}">
         {% csrf_token %}
         <button type="submit">Log out</button>

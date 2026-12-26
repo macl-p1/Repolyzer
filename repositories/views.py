@@ -1,14 +1,27 @@
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.urls import reverse_lazy
-from django.views.generic import CreateView
+from django.views.generic import CreateView, DetailView, ListView
 
 from .forms import RepositoryForm
+
+
+class OwnedRepositoryMixin(LoginRequiredMixin):
+    """Limit a view to the logged-in user's repositories; others give a 404."""
+
+    def get_queryset(self):
+        return self.request.user.repositories.all()
+
+
+class RepositoryListView(OwnedRepositoryMixin, ListView):
+    pass
+
+
+class RepositoryDetailView(OwnedRepositoryMixin, DetailView):
+    pass
 
 
 class RepositoryCreateView(LoginRequiredMixin, CreateView):
     form_class = RepositoryForm
     template_name = "repositories/repository_form.html"
-    success_url = reverse_lazy("home")
 
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()

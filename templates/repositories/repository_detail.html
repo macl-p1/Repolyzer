@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+
+{% block title %}{{ repository.name }} · Repolyzer{% endblock %}
+
+{% block content %}
+  <h1>{{ repository.name }}</h1>
+  <p><a href="{{ repository.github_url }}" rel="noopener">{{ repository.github_url }}</a></p>
+  <p>{{ repository.description|default:"No description." }}</p>
+  <p>Added {{ repository.created_at|date:"j M Y" }}</p>
+{% endblock %}

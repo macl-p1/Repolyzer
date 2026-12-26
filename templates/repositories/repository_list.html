@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}My repositories · Repolyzer{% endblock %}
+
+{% block content %}
+  <h1>My repositories</h1>
+  <ul>
+    {% for repository in repository_list %}
+      <li>
+        <a href="{{ repository.get_absolute_url }}">{{ repository.name }}</a>
+        <small>{{ repository.github_url }}</small>
+      </li>
+    {% empty %}
+      <li>Nothing here yet. <a href="{% url 'repository_add' %}">Add your first repository</a>.</li>
+    {% endfor %}
+  </ul>
+{% endblock %}
